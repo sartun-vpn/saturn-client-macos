@@ -68,7 +68,15 @@ jobs:
           test -x artifacts/x64/Saturn.app/Contents/MacOS/engine/saturn-client
           test -f artifacts/arm64/Saturn.app/Contents/Resources/AppIcon.icns
           artifacts/arm64/Saturn.app/Contents/MacOS/engine/saturn-client --version
-          (cd artifacts && shasum -a 256 saturn-client-macos-osx-arm64.zip saturn-client-macos-osx-x64.zip > SHA256SUMS.txt)
+          for arch in arm64 x64; do
+            mkdir -p "artifacts/dmg-$arch"
+            ditto "artifacts/$arch/Saturn.app" "artifacts/dmg-$arch/Saturn.app"
+            ln -s /Applications "artifacts/dmg-$arch/Applications"
+            hdiutil create -volname "Saturn" -srcfolder "artifacts/dmg-$arch" -ov -format UDZO \
+              "artifacts/saturn-client-macos-osx-$arch.dmg"
+            hdiutil verify "artifacts/saturn-client-macos-osx-$arch.dmg"
+          done
+          (cd artifacts && shasum -a 256 saturn-client-macos-osx-arm64.zip saturn-client-macos-osx-x64.zip saturn-client-macos-osx-arm64.dmg saturn-client-macos-osx-x64.dmg > SHA256SUMS.txt)
 
       - name: Download SATURN endpoint binaries for end-to-end test
         shell: bash
@@ -94,6 +102,8 @@ jobs:
           path: |
             artifacts/saturn-client-macos-osx-arm64.zip
             artifacts/saturn-client-macos-osx-x64.zip
+            artifacts/saturn-client-macos-osx-arm64.dmg
+            artifacts/saturn-client-macos-osx-x64.dmg
             artifacts/SHA256SUMS.txt
           if-no-files-found: error
 
@@ -133,12 +143,16 @@ jobs:
             gh release upload "$TAG" \
               artifacts/saturn-client-macos-osx-arm64.zip \
               artifacts/saturn-client-macos-osx-x64.zip \
+              artifacts/saturn-client-macos-osx-arm64.dmg \
+              artifacts/saturn-client-macos-osx-x64.dmg \
               artifacts/SHA256SUMS.txt \
               --clobber
           else
             gh release create "$TAG" \
               artifacts/saturn-client-macos-osx-arm64.zip \
               artifacts/saturn-client-macos-osx-x64.zip \
+              artifacts/saturn-client-macos-osx-arm64.dmg \
+              artifacts/saturn-client-macos-osx-x64.dmg \
               artifacts/SHA256SUMS.txt \
               --target "$SHA" \
               --title "macOS build ${{ github.run_number }}" \
@@ -159,6 +173,8 @@ jobs:
             gh release upload "$TAG" \
               artifacts/saturn-client-macos-osx-arm64.zip \
               artifacts/saturn-client-macos-osx-x64.zip \
+              artifacts/saturn-client-macos-osx-arm64.dmg \
+              artifacts/saturn-client-macos-osx-x64.dmg \
               artifacts/SHA256SUMS.txt \
               --clobber
             gh release edit "$TAG" --title "Saturn for macOS $TAG" --latest
@@ -166,6 +182,8 @@ jobs:
             gh release create "$TAG" \
               artifacts/saturn-client-macos-osx-arm64.zip \
               artifacts/saturn-client-macos-osx-x64.zip \
+              artifacts/saturn-client-macos-osx-arm64.dmg \
+              artifacts/saturn-client-macos-osx-x64.dmg \
               artifacts/SHA256SUMS.txt \
               --target "$SHA" \
               --title "Saturn for macOS $TAG" \

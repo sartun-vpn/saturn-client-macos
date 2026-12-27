@@ -43,7 +43,7 @@ A modern, minimal open-source VPN client for macOS (Apple Silicon & Intel), clie
 
 ## Installation and Gatekeeper
 
-Download `saturn-client-macos-osx-arm64.zip` (Apple Silicon) or `saturn-client-macos-osx-x64.zip` (Intel) from [Releases](https://github.com/sartun-vpn/saturn-client-macos/releases/latest) and verify its SHA-256 against `SHA256SUMS.txt`.
+Download `saturn-client-macos-osx-arm64.dmg` (Apple Silicon) or `saturn-client-macos-osx-x64.dmg` (Intel) from [Releases](https://github.com/sartun-vpn/saturn-client-macos/releases/latest), open it, drag **Saturn.app** to **Applications**, and verify the download against `SHA256SUMS.txt`. Portable `.zip` archives of the same app bundles are also published.
 
 The released `.app` is ad-hoc signed (not Developer ID notarized). On first launch, either right-click `Saturn.app` → **Open**, or remove the quarantine attribute:
 
