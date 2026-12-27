@@ -64,4 +64,4 @@ done
 PIN="$(awk '/tls cert sha256:/{print $4}' "$TMP/server.log" | head -n1)"
 test -n "$PIN"
 LINK="saturn://v1?addr=127.0.0.1:14433&sni=localhost&pin=${PIN}&key=${DEV_KEY}&transport=auto&stealth=1#MacE2E"
-dotnet run --project "$ROOT/tests/Saturn.Mac.E2E/Saturn.Mac.E2E.csproj" -- "$LINK" "$CLIENT_BIN" "http://127.0.0.1:18080/"
+dotnet run --project "$ROOT/tests/Saturn.Mac.E2E/Saturn.Mac.E2E.csproj" -- "$LINK" "$SATURN_BIN_DIR" "http://127.0.0.1:18080/"
