@@ -107,8 +107,28 @@ public sealed class App : Application
         if (string.IsNullOrWhiteSpace(text)) return;
         try
         {
-            var result = ProfileImporter.Import(text.Trim());
-            await MacAppServices.Main.Servers.ApplyImportAsync(result);
+            var result = await MacAppServices.Connection.Invites.HandleAsync(text.Trim());
+            MacAppServices.Main.Servers.Reload();
+            MacAppServices.Main.Dashboard.NotifyProfileChanged();
+            if (result.ProfileSaved) MacAppServices.Main.Navigate("dashboard");
+            if (!result.ProfileSaved)
+            {
+                new MacDialogService().Info("Import error", Humanize.FriendlyError(result.Error ?? result.Message));
+            }
+            else if (result.Revoked)
+            {
+                new MacDialogService().Info("Subscription revoked",
+                    "The profile was kept, but the invite link was revoked or is invalid.\n\n" + (result.Error ?? ""));
+            }
+            else if (result.Error != null)
+            {
+                new MacDialogService().Info("Subscription failed to load",
+                    "The profile was saved. Refresh the subscription later.\n\n" + result.Error);
+            }
+            else if (!string.IsNullOrWhiteSpace(result.Warning))
+            {
+                AppLog.Warn("deeplink", result.Warning);
+            }
         }
         catch (Exception ex)
         {

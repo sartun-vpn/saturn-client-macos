@@ -30,8 +30,6 @@
             <key>CFBundleURLSchemes</key>
             <array>
                 <string>saturn</string>
-                <string>sar</string>
-                <string>tt</string>
             </array>
         </dict>
     </array>
