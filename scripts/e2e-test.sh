@@ -11,7 +11,11 @@ if [[ ! -x "$SERVER_BIN" || ! -x "$CLIENT_BIN" ]]; then
 fi
 
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"; kill ${SRV_PID:-} 2>/dev/null || true' EXIT
+cleanup() {
+  kill ${SRV_PID:-} ${TARGET_PID:-} 2>/dev/null || true
+  rm -rf "$TMP"
+}
+trap cleanup EXIT
 DEV_OUT="$("$CLIENT_BIN" --generate-device)"
 DEV_KEY="$(echo "$DEV_OUT" | awk '/device-key:/{print $2}')"
 DEV_PUB="$(echo "$DEV_OUT" | awk '/device-pub:/{print $2}')"
@@ -30,9 +34,34 @@ name = "mac-e2e"
 public_key = "$DEV_PUB"
 enabled = true
 EOF
+cat >"$TMP/target.py" <<'PY'
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        body = b"st-e2e-target-ok"
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+HTTPServer(("127.0.0.1", 18080), Handler).serve_forever()
+PY
+python3 "$TMP/target.py" &
+TARGET_PID=$!
 "$SERVER_BIN" --config "$TMP/server.toml" >"$TMP/server.log" 2>&1 &
 SRV_PID=$!
-sleep 1
+for _ in {1..50}; do
+  if curl --fail --silent --noproxy '*' "http://127.0.0.1:18080/" >/dev/null 2>&1 \
+    && grep -q 'tls cert sha256:' "$TMP/server.log" 2>/dev/null; then
+    break
+  fi
+  sleep 0.2
+done
 PIN="$(awk '/tls cert sha256:/{print $4}' "$TMP/server.log" | head -n1)"
+test -n "$PIN"
 LINK="saturn://v1?addr=127.0.0.1:14433&sni=localhost&pin=${PIN}&key=${DEV_KEY}&transport=auto&stealth=1#MacE2E"
-dotnet run --project "$ROOT/tests/Saturn.Mac.E2E/Saturn.Mac.E2E.csproj" -- "$LINK" "$CLIENT_BIN"
+dotnet run --project "$ROOT/tests/Saturn.Mac.E2E/Saturn.Mac.E2E.csproj" -- "$LINK" "$CLIENT_BIN" "http://127.0.0.1:18080/"
