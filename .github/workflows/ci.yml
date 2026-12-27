@@ -48,6 +48,14 @@ jobs:
           dotnet build Saturn.Mac.slnx -c Release --no-restore
           dotnet test Saturn.Mac.slnx -c Release --no-build --logger "trx;LogFileName=macos-tests.trx" --results-directory artifacts/test-results
 
+      - name: Fetch Saturn engine v1.0.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x scripts/fetch-engine.sh
+          ./scripts/fetch-engine.sh v1.0.0
+          test -x third_party/saturn/saturn-client
+
       - name: Package macOS app bundles (arm64 & x64)
         shell: bash
         run: |
