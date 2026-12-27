@@ -62,8 +62,21 @@ jobs:
           artifacts/arm64/Saturn.app/Contents/MacOS/engine/saturn-client --version
           (cd artifacts && shasum -a 256 saturn-client-macos-osx-arm64.zip saturn-client-macos-osx-x64.zip > SHA256SUMS.txt)
 
+      - name: Download SATURN endpoint binaries for end-to-end test
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/saturn-bin"
+          curl -fsSL -o "$RUNNER_TEMP/saturn.tar.gz" \
+            "https://github.com/sartun-vpn/saturn/releases/download/v1.0.0/saturn-macos-universal-v1.0.0.tar.gz"
+          tar -xzf "$RUNNER_TEMP/saturn.tar.gz" -C "$RUNNER_TEMP/saturn-bin"
+          chmod +x "$RUNNER_TEMP/saturn-bin/saturn-server" "$RUNNER_TEMP/saturn-bin/saturn-client"
+          "$RUNNER_TEMP/saturn-bin/saturn-server" --version
+
       - name: End-to-end VPN traffic through real endpoint
         shell: bash
+        env:
+          SATURN_BIN_DIR: ${{ runner.temp }}/saturn-bin
         run: bash scripts/e2e-test.sh
 
       - name: Upload build artifacts
