@@ -1,29 +1,29 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sartun-vpn/.github/main/assets/banners/saturn-client-macos.svg" alt="Saturn for macOS" width="100%" />
+  <img src="https://raw.githubusercontent.com/saturn-vpn/.github/main/assets/banners/saturn-client-macos.svg" alt="Saturn for macOS" width="100%" />
 </p>
 
 <p align="center">
-  <a href="https://github.com/sartun-vpn/saturn-client-macos/actions/workflows/ci.yml"><img src="https://github.com/sartun-vpn/saturn-client-macos/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://github.com/sartun-vpn/saturn-client-macos/releases/latest"><img src="https://img.shields.io/github/v/release/sartun-vpn/saturn-client-macos?color=5B8DEF&label=release" alt="Latest Release" /></a>
-  <a href="https://sartun-vpn.github.io/clients/macos"><img src="https://img.shields.io/badge/docs-sartun-vpn.github.io-8B5CF6" alt="Docs" /></a>
+  <a href="https://github.com/saturn-vpn/saturn-client-macos/actions/workflows/ci.yml"><img src="https://github.com/saturn-vpn/saturn-client-macos/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/saturn-vpn/saturn-client-macos/releases/latest"><img src="https://img.shields.io/github/v/release/saturn-vpn/saturn-client-macos?color=5B8DEF&label=release" alt="Latest Release" /></a>
+  <a href="https://saturn-vpn.github.io/clients/macos"><img src="https://img.shields.io/badge/docs-saturn-vpn.github.io-8B5CF6" alt="Docs" /></a>
   <img src="https://img.shields.io/badge/platform-Apple%20Silicon%20%7C%20Intel-0B0F1A" alt="macOS" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10D99B" alt="MIT License" /></a>
 </p>
 
 <p align="center">
-  <a href="https://sartun-vpn.github.io/">Website</a> ·
-  <a href="https://sartun-vpn.github.io/clients/macos">Docs</a> ·
-  <a href="https://github.com/sartun-vpn/saturn-panel">Panel</a> ·
-  <a href="https://github.com/sartun-vpn/saturn">Protocol</a> ·
-  <a href="https://github.com/sartun-vpn/saturn-client-windows">Windows</a> ·
-  <a href="https://github.com/sartun-vpn/saturn-client-android">Android</a> ·
-  <a href="https://github.com/sartun-vpn/saturn-client-ios">iOS</a> ·
-  <a href="https://github.com/sartun-vpn/saturn-client-shared">Shared Core</a>
+  <a href="https://saturn-vpn.github.io/">Website</a> ·
+  <a href="https://saturn-vpn.github.io/clients/macos">Docs</a> ·
+  <a href="https://github.com/saturn-vpn/saturn-panel">Panel</a> ·
+  <a href="https://github.com/saturn-vpn/saturn">Protocol</a> ·
+  <a href="https://github.com/saturn-vpn/saturn-client-windows">Windows</a> ·
+  <a href="https://github.com/saturn-vpn/saturn-client-android">Android</a> ·
+  <a href="https://github.com/saturn-vpn/saturn-client-ios">iOS</a> ·
+  <a href="https://github.com/saturn-vpn/saturn-client-shared">Shared Core</a>
 </p>
 
 # Saturn for macOS
 
-A modern, minimal open-source VPN client for macOS (Apple Silicon & Intel), client version **2.0.0**, built with **Avalonia 11** and **.NET 10** around the shared portable [saturn-client-shared](https://github.com/sartun-vpn/saturn-client-shared) layer (`shared/` submodule) and the upstream [Saturn Client](https://github.com/sartun-vpn/saturn) engine **v1.0.0** (Apache-2.0).
+A modern, minimal open-source VPN client for macOS (Apple Silicon & Intel), client version **2.0.0**, built with **Avalonia 11** and **.NET 10** around the shared portable [saturn-client-shared](https://github.com/saturn-vpn/saturn-client-shared) layer (`shared/` submodule) and the upstream [Saturn Client](https://github.com/saturn-vpn/saturn) engine **v1.0.0** (Apache-2.0).
 
 ## What's included
 
@@ -43,7 +43,7 @@ A modern, minimal open-source VPN client for macOS (Apple Silicon & Intel), clie
 
 ## Installation and Gatekeeper
 
-Download `saturn-client-macos-osx-arm64.dmg` (Apple Silicon) or `saturn-client-macos-osx-x64.dmg` (Intel) from [Releases](https://github.com/sartun-vpn/saturn-client-macos/releases/latest), open it, drag **Saturn.app** to **Applications**, and verify the download against `SHA256SUMS.txt`. Portable `.zip` archives of the same app bundles are also published.
+Download `saturn-client-macos-osx-arm64.dmg` (Apple Silicon) or `saturn-client-macos-osx-x64.dmg` (Intel) from [Releases](https://github.com/saturn-vpn/saturn-client-macos/releases/latest), open it, drag **Saturn.app** to **Applications**, and verify the download against `SHA256SUMS.txt`. Portable `.zip` archives of the same app bundles are also published.
 
 The released `.app` is ad-hoc signed (not Developer ID notarized). On first launch, either right-click `Saturn.app` → **Open**, or remove the quarantine attribute:
 
@@ -54,7 +54,7 @@ xattr -dr com.apple.quarantine Saturn.app
 ## Build and test
 
 ```bash
-git clone --recursive https://github.com/sartun-vpn/saturn-client-macos.git
+git clone --recursive https://github.com/saturn-vpn/saturn-client-macos.git
 cd saturn-client-macos
 
 python3 shared/scripts/check-ui-contract.py --repo .
@@ -68,7 +68,7 @@ Fetch the Saturn Client engine (`v1.0.0` by default):
 bash scripts/fetch-engine.sh 1.0.0
 ```
 
-If an executable `../saturn/target/release/saturn-client` exists in a sibling `saturn` checkout, the script copies it (and `LICENSE`). Otherwise it downloads `saturn-macos-universal-v<tag>.tar.gz` and `SHA256SUMS.txt` from the `v<tag>` release at `github.com/sartun-vpn/saturn`, verifies the archive SHA-256 against the `SHA256SUMS.txt` entry, extracts `saturn-client`, and installs it to `third_party/saturn/saturn-client`.
+If an executable `../saturn/target/release/saturn-client` exists in a sibling `saturn` checkout, the script copies it (and `LICENSE`). Otherwise it downloads `saturn-macos-universal-v<tag>.tar.gz` and `SHA256SUMS.txt` from the `v<tag>` release at `github.com/saturn-vpn/saturn`, verifies the archive SHA-256 against the `SHA256SUMS.txt` entry, extracts `saturn-client`, and installs it to `third_party/saturn/saturn-client`.
 
 Package a `.app` bundle on macOS:
 
@@ -76,7 +76,7 @@ Package a `.app` bundle on macOS:
 ./scripts/package-app.sh osx-arm64 artifacts/Saturn.app
 ```
 
-Full documentation is available at [https://sartun-vpn.github.io/clients/macos](https://sartun-vpn.github.io/clients/macos).
+Full documentation is available at [https://saturn-vpn.github.io/clients/macos](https://saturn-vpn.github.io/clients/macos).
 
 ## Attribution & License
 

@@ -22,7 +22,7 @@ fi
 # Upstream CI (saturn/.github/workflows/ci.yml) publishes:
 #   saturn-macos-universal-v<VERSION>.tar.gz and SHA256SUMS.txt
 ASSET="saturn-macos-universal-${TAG}.tar.gz"
-RELEASE_URL="https://github.com/sartun-vpn/saturn/releases/download/${TAG}"
+RELEASE_URL="https://github.com/saturn-vpn/saturn/releases/download/${TAG}"
 SUMS_URL="${RELEASE_URL}/SHA256SUMS.txt"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
