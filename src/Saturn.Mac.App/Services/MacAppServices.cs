@@ -175,7 +175,7 @@ public sealed class MacAppLifecycle : IAppLifecycle
         get
         {
             var v = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version;
-            return v != null ? $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}" : "2.0.0";
+            return v != null ? $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}" : "2.0.1";
         }
     }
 

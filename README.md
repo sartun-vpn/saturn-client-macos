@@ -23,7 +23,7 @@
 
 # Saturn for macOS
 
-A modern, minimal open-source VPN client for macOS (Apple Silicon & Intel), client version **2.0.0**, built with **Avalonia 11** and **.NET 10** around the shared portable [saturn-client-shared](https://github.com/saturn-vpn/saturn-client-shared) layer (`shared/` submodule) and the upstream [Saturn Client](https://github.com/saturn-vpn/saturn) engine **v1.0.0** (Apache-2.0).
+A modern, minimal open-source VPN client for macOS (Apple Silicon & Intel), client version **2.0.1**, built with **Avalonia 11** and **.NET 10** around the shared portable [saturn-client-shared](https://github.com/saturn-vpn/saturn-client-shared) layer (`shared/` submodule) and the upstream [Saturn Client](https://github.com/saturn-vpn/saturn) engine **v1.0.1** (Apache-2.0).
 
 ## What's included
 
@@ -62,10 +62,10 @@ dotnet build Saturn.Mac.slnx -c Release
 dotnet test Saturn.Mac.slnx -c Release --no-build
 ```
 
-Fetch the Saturn Client engine (`v1.0.0` by default):
+Fetch the Saturn Client engine (`v1.0.1` by default):
 
 ```bash
-bash scripts/fetch-engine.sh 1.0.0
+bash scripts/fetch-engine.sh 1.0.1
 ```
 
 If an executable `../saturn/target/release/saturn-client` exists in a sibling `saturn` checkout, the script copies it (and `LICENSE`). Otherwise it downloads `saturn-macos-universal-v<tag>.tar.gz` and `SHA256SUMS.txt` from the `v<tag>` release at `github.com/saturn-vpn/saturn`, verifies the archive SHA-256 against the `SHA256SUMS.txt` entry, extracts `saturn-client`, and installs it to `third_party/saturn/saturn-client`.
@@ -80,4 +80,4 @@ Full documentation is available at [https://saturn-vpn.github.io/clients/macos](
 
 ## Attribution & License
 
-Application code is licensed under the **MIT License** ([LICENSE](LICENSE)). The bundled **Saturn Client** engine (v1.0.0, Saturn VPN Contributors / Saturn) is licensed under **Apache-2.0**.
+Application code is licensed under the **MIT License** ([LICENSE](LICENSE)). The bundled **Saturn Client** engine (v1.0.1, Saturn VPN Contributors / Saturn) is licensed under **Apache-2.0**.

@@ -48,12 +48,12 @@ jobs:
           dotnet build Saturn.Mac.slnx -c Release --no-restore
           dotnet test Saturn.Mac.slnx -c Release --no-build --logger "trx;LogFileName=macos-tests.trx" --results-directory artifacts/test-results
 
-      - name: Fetch Saturn engine v1.0.0
+      - name: Fetch Saturn engine v1.0.1
         shell: bash
         run: |
           set -euo pipefail
           chmod +x scripts/fetch-engine.sh
-          ./scripts/fetch-engine.sh v1.0.0
+          ./scripts/fetch-engine.sh v1.0.1
           test -x third_party/saturn/saturn-client
 
       - name: Package macOS app bundles (arm64 & x64)
@@ -83,8 +83,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/saturn-bin"
-          ASSET="saturn-macos-universal-v1.0.0.tar.gz"
-          RELEASE_URL="https://github.com/saturn-vpn/saturn/releases/download/v1.0.0"
+          ASSET="saturn-macos-universal-v1.0.1.tar.gz"
+          RELEASE_URL="https://github.com/saturn-vpn/saturn/releases/download/v1.0.1"
           curl -fsSL -o "$RUNNER_TEMP/$ASSET" "$RELEASE_URL/$ASSET"
           curl -fsSL -o "$RUNNER_TEMP/SHA256SUMS.txt" "$RELEASE_URL/SHA256SUMS.txt"
           EXPECTED="$(tr -d '\r' < "$RUNNER_TEMP/SHA256SUMS.txt" | \
