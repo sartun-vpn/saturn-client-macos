@@ -83,9 +83,23 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/saturn-bin"
-          curl -fsSL -o "$RUNNER_TEMP/saturn.tar.gz" \
-            "https://github.com/saturn-vpn/saturn/releases/download/v1.0.0/saturn-macos-universal-v1.0.0.tar.gz"
-          tar -xzf "$RUNNER_TEMP/saturn.tar.gz" -C "$RUNNER_TEMP/saturn-bin"
+          ASSET="saturn-macos-universal-v1.0.0.tar.gz"
+          RELEASE_URL="https://github.com/saturn-vpn/saturn/releases/download/v1.0.0"
+          curl -fsSL -o "$RUNNER_TEMP/$ASSET" "$RELEASE_URL/$ASSET"
+          curl -fsSL -o "$RUNNER_TEMP/SHA256SUMS.txt" "$RELEASE_URL/SHA256SUMS.txt"
+          EXPECTED="$(tr -d '\r' < "$RUNNER_TEMP/SHA256SUMS.txt" | \
+            awk -v asset="$ASSET" '$2 == asset || $2 == "*" asset { print tolower($1); exit }')"
+          if [[ -z "$EXPECTED" ]]; then
+            echo "error: SHA256SUMS.txt has no entry for $ASSET" >&2
+            exit 1
+          fi
+          ACTUAL="$(shasum -a 256 "$RUNNER_TEMP/$ASSET" | awk '{ print tolower($1) }')"
+          if [[ "$ACTUAL" != "$EXPECTED" ]]; then
+            echo "error: SHA-256 mismatch for $ASSET (expected $EXPECTED, got $ACTUAL)" >&2
+            exit 1
+          fi
+          echo "Verified SHA-256 for $ASSET"
+          tar -xzf "$RUNNER_TEMP/$ASSET" -C "$RUNNER_TEMP/saturn-bin"
           chmod +x "$RUNNER_TEMP/saturn-bin/saturn-server" "$RUNNER_TEMP/saturn-bin/saturn-client"
           "$RUNNER_TEMP/saturn-bin/saturn-server" --version
 

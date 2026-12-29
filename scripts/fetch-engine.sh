@@ -58,4 +58,8 @@ if [[ -z "$BIN" ]]; then
 fi
 cp -f "$BIN" "$OUT_DIR/saturn-client"
 chmod +x "$OUT_DIR/saturn-client"
+TAR_LICENSE="$(find "$TMP" -type f -name LICENSE -print -quit)"
+if [[ -n "$TAR_LICENSE" ]]; then
+  cp -f "$TAR_LICENSE" "$OUT_DIR/LICENSE"
+fi
 echo "Installed saturn-client ${TAG} -> $OUT_DIR"

@@ -1,3 +1,5 @@
+using System.Collections.Specialized;
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
@@ -25,6 +27,9 @@ public partial class MainWindow : Window
     private string _activePageKey = "dashboard";
     private bool _dark = true;
     private bool _initializingToggles = true;
+    private int _serversRenderPending;
+    private int _rulesRenderPending;
+    private int _logsRenderPending;
 
     public MainWindow() : this(MacAppServices.Main) { }
 
@@ -46,70 +51,108 @@ public partial class MainWindow : Window
         AmbientGlow.Background = _ambientBrush;
         ConfigurePageTransitions(HomePage, ServersPage, RoutingPage, LogsPage, SettingsPage);
 
-        _main.PropertyChanged += (_, _) => Dispatcher.UIThread.Post(RefreshAll);
-        _main.Dashboard.PropertyChanged += (_, _) => Dispatcher.UIThread.Post(RefreshDashboard);
-        _main.Settings.PropertyChanged += (_, _) => Dispatcher.UIThread.Post(RefreshSettingsInfo);
-        _main.Servers.Items.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(() =>
-        {
-            if (_activePageKey == "servers") RenderServers();
-        });
-        _main.Routing.Rules.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(() =>
-        {
-            if (_activePageKey == "routing") RenderRules();
-        });
-        _main.Logs.Entries.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(() =>
-        {
-            if (_activePageKey == "logs") RenderLogs();
-        });
+        _main.PropertyChanged += OnMainPropertyChanged;
+        _main.Dashboard.PropertyChanged += OnDashboardPropertyChanged;
+        _main.Settings.PropertyChanged += OnSettingsPropertyChanged;
+        _main.Servers.Items.CollectionChanged += OnServersCollectionChanged;
+        _main.Routing.Rules.CollectionChanged += OnRulesCollectionChanged;
+        _main.Logs.Entries.CollectionChanged += OnLogsCollectionChanged;
 
-        _dark = _main.Settings.ThemeIndex != (int)AppTheme.Light;
+        ActualThemeVariantChanged += OnActualThemeVariantChanged;
+        Closed += OnWindowClosed;
+
         StartupToggle.IsChecked = _main.Settings.LaunchAtStartup;
         ReconnectToggle.IsChecked = _main.Settings.AutoReconnect;
         SystemProxyToggle.IsChecked = _main.Settings.EnableSystemProxy;
         _initializingToggles = false;
 
+        SyncEffectiveTheme();
         ApplyThemePalette();
         RefreshAll();
+    }
+
+    private void OnMainPropertyChanged(object? sender, PropertyChangedEventArgs e) =>
+        Dispatcher.UIThread.Post(RefreshAll);
+
+    private void OnDashboardPropertyChanged(object? sender, PropertyChangedEventArgs e) =>
+        Dispatcher.UIThread.Post(RefreshDashboard);
+
+    private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e) =>
+        Dispatcher.UIThread.Post(RefreshSettingsInfo);
+
+    private void OnServersCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        ScheduleRenderServers();
+
+    private void OnRulesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        ScheduleRenderRules();
+
+    private void OnLogsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        ScheduleRenderLogs();
+
+    private void OnActualThemeVariantChanged(object? sender, EventArgs e)
+    {
+        SyncEffectiveTheme();
+        ApplyThemePalette();
+        RefreshAll();
+    }
+
+    private void OnWindowClosed(object? sender, EventArgs e)
+    {
+        _main.PropertyChanged -= OnMainPropertyChanged;
+        _main.Dashboard.PropertyChanged -= OnDashboardPropertyChanged;
+        _main.Settings.PropertyChanged -= OnSettingsPropertyChanged;
+        _main.Servers.Items.CollectionChanged -= OnServersCollectionChanged;
+        _main.Routing.Rules.CollectionChanged -= OnRulesCollectionChanged;
+        _main.Logs.Entries.CollectionChanged -= OnLogsCollectionChanged;
+        ActualThemeVariantChanged -= OnActualThemeVariantChanged;
+        Closed -= OnWindowClosed;
+    }
+
+    private void ScheduleRenderServers()
+    {
+        if (Interlocked.CompareExchange(ref _serversRenderPending, 1, 0) != 0) return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (Interlocked.Exchange(ref _serversRenderPending, 0) == 0) return;
+            if (_activePageKey == "servers") RenderServers();
+        });
+    }
+
+    private void ScheduleRenderRules()
+    {
+        if (Interlocked.CompareExchange(ref _rulesRenderPending, 1, 0) != 0) return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (Interlocked.Exchange(ref _rulesRenderPending, 0) == 0) return;
+            if (_activePageKey == "routing") RenderRules();
+        });
+    }
+
+    private void ScheduleRenderLogs()
+    {
+        if (Interlocked.CompareExchange(ref _logsRenderPending, 1, 0) != 0) return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (Interlocked.Exchange(ref _logsRenderPending, 0) == 0) return;
+            if (_activePageKey == "logs") RenderLogs();
+        });
+    }
+
+    private void SyncEffectiveTheme()
+    {
+        var effectiveVariant = Application.Current?.ActualThemeVariant ?? ActualThemeVariant;
+        _dark = effectiveVariant != ThemeVariant.Light;
     }
 
     private Color FgPrimary => Color.Parse(_dark ? UiContract.Palette.TextPrimary : UiContract.Palette.TextPrimaryLight);
     private Color FgSecondary => Color.Parse(_dark ? UiContract.Palette.TextSecondary : "#455875");
     private Color FgMuted => Color.Parse(_dark ? UiContract.Palette.TextMuted : "#64748B");
     private Color CardBg => Color.Parse(_dark ? "#AD131D31" : "#E8FFFFFF");
-    private Color DockBg => Color.Parse(_dark ? "#B80D1424" : "#E6FFFFFF");
 
     private void ApplyThemePalette()
     {
-        if (Application.Current != null)
-            Application.Current.RequestedThemeVariant = _dark ? ThemeVariant.Dark : ThemeVariant.Light;
-        Background = new SolidColorBrush(Color.Parse(_dark ? UiContract.Palette.Background : UiContract.Palette.BackgroundLight));
         ThemeBtn.Content = _dark ? "☀" : "🌙";
-        var fg = new SolidColorBrush(FgPrimary);
-        HeaderTitle.Foreground = fg;
-        StatusTitle.Foreground = fg;
-        HeroName.Foreground = fg;
-        DockBorder.Background = new SolidColorBrush(DockBg);
-        ModePillBorder.Background = new SolidColorBrush(CardBg);
-        LogsPage.Background = new SolidColorBrush(CardBg);
         Orb.IsLightTheme = !_dark;
-        ApplyThemeToVisualPanel(SettingsPage, fg);
-    }
-
-    private static void ApplyThemeToVisualPanel(Control root, IBrush fg)
-    {
-        if (root is ScrollViewer sv && sv.Content is Panel panel)
-        {
-            foreach (var child in panel.Children)
-            {
-                if (child is Border b && b.Child is Grid g)
-                {
-                    foreach (var gc in g.Children)
-                    {
-                        if (gc is TextBlock tb) tb.Foreground = fg;
-                    }
-                }
-            }
-        }
     }
 
     private static void ConfigurePageTransitions(params Control[] pages)
@@ -188,6 +231,7 @@ public partial class MainWindow : Window
 
     private void RenderServers()
     {
+        Interlocked.Exchange(ref _serversRenderPending, 0);
         ServersListPanel.Children.Clear();
         if (_main.Servers.IsEmpty)
         {
@@ -215,7 +259,7 @@ public partial class MainWindow : Window
                 CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(12, 10),
             };
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto") };
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto") };
             var avatar = new Border
             {
                 Width = 36, Height = 36, CornerRadius = new CornerRadius(18),
@@ -248,6 +292,15 @@ public partial class MainWindow : Window
                 VerticalContentAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 0, 6, 0),
             };
+            var editBtn = new Button
+            {
+                Content = "✎", Width = 30, Height = 30, CornerRadius = new CornerRadius(15),
+                Background = new SolidColorBrush(Color.Parse(_dark ? "#212F4E" : "#DCE7F7")),
+                Foreground = new SolidColorBrush(FgPrimary),
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 6, 0),
+            };
             var delBtn = new Button
             {
                 Content = "✕", Width = 30, Height = 30, CornerRadius = new CornerRadius(15),
@@ -256,19 +309,23 @@ public partial class MainWindow : Window
                 HorizontalContentAlignment = HorizontalAlignment.Center,
                 VerticalContentAlignment = VerticalAlignment.Center,
             };
+            ToolTip.SetTip(editBtn, "Edit server");
             ToolTip.SetTip(delBtn, "Delete server");
             var captured = item;
             useBtn.Click += (_, _) => { _main.Servers.Select(captured); ShowPage("dashboard"); };
+            editBtn.Click += (_, _) => _main.Servers.EditCommand.Execute(captured);
             delBtn.Click += (_, _) => _main.Servers.DeleteCommand.Execute(captured);
             Grid.SetColumn(avatar, 0);
             Grid.SetColumn(name, 1);
             Grid.SetColumn(ping, 2);
             Grid.SetColumn(useBtn, 3);
-            Grid.SetColumn(delBtn, 4);
+            Grid.SetColumn(editBtn, 4);
+            Grid.SetColumn(delBtn, 5);
             grid.Children.Add(avatar);
             grid.Children.Add(name);
             grid.Children.Add(ping);
             grid.Children.Add(useBtn);
+            grid.Children.Add(editBtn);
             grid.Children.Add(delBtn);
             row.Child = grid;
             ServersListPanel.Children.Add(row);
@@ -277,6 +334,7 @@ public partial class MainWindow : Window
 
     private void RenderRules()
     {
+        Interlocked.Exchange(ref _rulesRenderPending, 0);
         RulesListPanel.Children.Clear();
         SetActive(RouteVpnBtn, _main.Routing.FinalActionProxy);
         SetActive(RouteDirectBtn, _main.Routing.FinalActionDirect);
@@ -289,7 +347,7 @@ public partial class MainWindow : Window
                 CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(12, 10),
             };
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto") };
             var toggle = new ToggleSwitch { IsChecked = rule.Enabled, Margin = new Thickness(0, 0, 10, 0) };
             var captured = rule;
             toggle.IsCheckedChanged += (_, _) => captured.Enabled = toggle.IsChecked == true;
@@ -298,6 +356,17 @@ public partial class MainWindow : Window
                 Text = rule.Name, FontWeight = FontWeight.SemiBold, FontSize = 13,
                 Foreground = new SolidColorBrush(FgPrimary), VerticalAlignment = VerticalAlignment.Center
             };
+            var editBtn = new Button
+            {
+                Content = "✎", Width = 30, Height = 30, CornerRadius = new CornerRadius(15),
+                Background = new SolidColorBrush(Color.Parse(_dark ? "#212F4E" : "#DCE7F7")),
+                Foreground = new SolidColorBrush(FgPrimary),
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 8, 0),
+            };
+            ToolTip.SetTip(editBtn, "Edit rule");
+            editBtn.Click += (_, _) => _main.Routing.EditRuleCommand.Execute(captured);
             var icon = new Border
             {
                 Width = 30, Height = 30, CornerRadius = new CornerRadius(15),
@@ -313,8 +382,8 @@ public partial class MainWindow : Window
                     FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
                 }
             };
-            Grid.SetColumn(toggle, 0); Grid.SetColumn(name, 1); Grid.SetColumn(icon, 2);
-            grid.Children.Add(toggle); grid.Children.Add(name); grid.Children.Add(icon);
+            Grid.SetColumn(toggle, 0); Grid.SetColumn(name, 1); Grid.SetColumn(editBtn, 2); Grid.SetColumn(icon, 3);
+            grid.Children.Add(toggle); grid.Children.Add(name); grid.Children.Add(editBtn); grid.Children.Add(icon);
             row.Child = grid;
             RulesListPanel.Children.Add(row);
         }
@@ -322,6 +391,7 @@ public partial class MainWindow : Window
 
     private void RenderLogs()
     {
+        Interlocked.Exchange(ref _logsRenderPending, 0);
         LogsListPanel.Children.Clear();
         if (_main.Logs.Entries.Count == 0)
         {
@@ -403,10 +473,13 @@ public partial class MainWindow : Window
 
     private void ModeApps_Click(object? s, RoutedEventArgs e) => _main.Dashboard.SetModeCommand.Execute(ConnectionMode.Proxy);
     private void ModeAll_Click(object? s, RoutedEventArgs e) => _main.Dashboard.SetModeCommand.Execute(ConnectionMode.Tun);
+    private void AddServerManual_Click(object? s, RoutedEventArgs e) => _main.Servers.AddManualCommand.Execute(null);
+    private void ImportServerConfig_Click(object? s, RoutedEventArgs e) => _main.Servers.AddFromTextCommand.Execute(null);
     private void PasteLink_Click(object? s, RoutedEventArgs e) => _main.Servers.ImportClipboardCommand.Execute(null);
     private void ServerSearch_Changed(object? s, TextChangedEventArgs e) => _main.Servers.SearchText = ServerSearchBox.Text ?? "";
     private void RouteAllVpn_Click(object? s, RoutedEventArgs e) { _main.Routing.FinalActionProxy = true; RenderRules(); }
     private void RouteSelected_Click(object? s, RoutedEventArgs e) { _main.Routing.FinalActionDirect = true; RenderRules(); }
+    private void AddRule_Click(object? s, RoutedEventArgs e) => _main.Routing.AddRuleCommand.Execute(null);
 
     private void StartupToggle_Changed(object? s, RoutedEventArgs e)
     {
@@ -431,8 +504,9 @@ public partial class MainWindow : Window
 
     private void ThemeBtn_Click(object? s, RoutedEventArgs e)
     {
-        _dark = !_dark;
-        _main.Settings.ThemeIndex = _dark ? (int)AppTheme.Dark : (int)AppTheme.Light;
+        var nextDark = !_dark;
+        _main.Settings.ThemeIndex = nextDark ? (int)AppTheme.Dark : (int)AppTheme.Light;
+        SyncEffectiveTheme();
         ApplyThemePalette();
         RefreshAll();
     }

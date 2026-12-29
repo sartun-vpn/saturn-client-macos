@@ -5,26 +5,69 @@
         Title="Saturn"
         Width="430" Height="780" MinWidth="380" MinHeight="640"
         WindowStartupLocation="CenterScreen"
-        Background="#080C15">
+        Background="{DynamicResource WindowBgBrush}">
+
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="WindowBgBrush" Color="#080C15" />
+          <SolidColorBrush x:Key="PillBgBrush" Color="#AD131D31" />
+          <SolidColorBrush x:Key="CardBgBrush" Color="#AD131D31" />
+          <SolidColorBrush x:Key="IconCircleBgBrush" Color="#99141E33" />
+          <SolidColorBrush x:Key="DockBgBrush" Color="#B80D1424" />
+          <SolidColorBrush x:Key="PrimaryFgBrush" Color="#F4F7FC" />
+          <SolidColorBrush x:Key="SecondaryFgBrush" Color="#94A3B8" />
+          <SolidColorBrush x:Key="MutedFgBrush" Color="#7688A6" />
+          <SolidColorBrush x:Key="ModeActiveBgBrush" Color="#1B2E52" />
+          <SolidColorBrush x:Key="ModeActiveFgBrush" Color="#73A1FF" />
+          <SolidColorBrush x:Key="StatDownBrush" Color="#10D99B" />
+          <SolidColorBrush x:Key="StatUpBrush" Color="#38BDF8" />
+          <SolidColorBrush x:Key="ActionPillBgBrush" Color="#CC17223B" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="WindowBgBrush" Color="#EEF3FB" />
+          <SolidColorBrush x:Key="PillBgBrush" Color="#E8FFFFFF" />
+          <SolidColorBrush x:Key="CardBgBrush" Color="#E8FFFFFF" />
+          <SolidColorBrush x:Key="IconCircleBgBrush" Color="#E8FFFFFF" />
+          <SolidColorBrush x:Key="DockBgBrush" Color="#E6FFFFFF" />
+          <SolidColorBrush x:Key="PrimaryFgBrush" Color="#0E192D" />
+          <SolidColorBrush x:Key="SecondaryFgBrush" Color="#455875" />
+          <SolidColorBrush x:Key="MutedFgBrush" Color="#64748B" />
+          <SolidColorBrush x:Key="ModeActiveBgBrush" Color="#DCE7F7" />
+          <SolidColorBrush x:Key="ModeActiveFgBrush" Color="#2B62D6" />
+          <SolidColorBrush x:Key="StatDownBrush" Color="#059669" />
+          <SolidColorBrush x:Key="StatUpBrush" Color="#0284C7" />
+          <SolidColorBrush x:Key="ActionPillBgBrush" Color="#E8FFFFFF" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
 
   <Window.Styles>
     <Style Selector="Border.pill">
-      <Setter Property="Background" Value="#AD131D31" />
+      <Setter Property="Background" Value="{DynamicResource PillBgBrush}" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="CornerRadius" Value="21" />
     </Style>
     <Style Selector="Border.glassRow">
-      <Setter Property="Background" Value="#AD131D31" />
+      <Setter Property="Background" Value="{DynamicResource CardBgBrush}" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="CornerRadius" Value="16" />
       <Setter Property="Padding" Value="14,10" />
+    </Style>
+    <Style Selector="Button.pill">
+      <Setter Property="Background" Value="{DynamicResource ActionPillBgBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryFgBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="18" />
     </Style>
     <Style Selector="Button.dockTab">
       <Setter Property="Width" Value="54" />
       <Setter Property="Height" Value="42" />
       <Setter Property="CornerRadius" Value="21" />
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="#7688A6" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedFgBrush}" />
       <Setter Property="FontSize" Value="17" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -36,20 +79,20 @@
       <Setter Property="CornerRadius" Value="16" />
       <Setter Property="Padding" Value="12,6" />
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="#94A3B8" />
+      <Setter Property="Foreground" Value="{DynamicResource SecondaryFgBrush}" />
       <Setter Property="FontSize" Value="11.5" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button.modePill.active">
-      <Setter Property="Background" Value="#1B2E52" />
-      <Setter Property="Foreground" Value="#73A1FF" />
+      <Setter Property="Background" Value="{DynamicResource ModeActiveBgBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModeActiveFgBrush}" />
     </Style>
     <Style Selector="Button.iconCircle">
       <Setter Property="Width" Value="40" />
       <Setter Property="Height" Value="40" />
       <Setter Property="CornerRadius" Value="20" />
-      <Setter Property="Background" Value="#99141E33" />
-      <Setter Property="Foreground" Value="#F4F7FC" />
+      <Setter Property="Background" Value="{DynamicResource IconCircleBgBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryFgBrush}" />
       <Setter Property="FontSize" Value="15" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -90,7 +133,7 @@
             </Viewbox>
           </Border>
           <TextBlock x:Name="HeaderTitle" Text="Saturn" FontSize="15.5" FontWeight="SemiBold"
-                     Foreground="#F4F7FC" VerticalAlignment="Center" />
+                     Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
         </StackPanel>
         <Button x:Name="ThemeBtn" Grid.Column="1" Classes="iconCircle" Width="36" Height="36"
                 Content="☀" ToolTip.Tip="Theme" Click="ThemeBtn_Click" />
@@ -115,9 +158,10 @@
                     <TextBlock x:Name="HeroInitial" Text="S" FontSize="12.5" FontWeight="Bold" Foreground="White"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                   </Border>
-                  <TextBlock x:Name="HeroName" Text="—" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F7FC"
+                  <TextBlock x:Name="HeroName" Text="—" FontSize="13.5" FontWeight="SemiBold"
+                             Foreground="{DynamicResource PrimaryFgBrush}"
                              VerticalAlignment="Center" MaxWidth="220" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Text="⌄" FontSize="12" Foreground="#7688A6" VerticalAlignment="Center" />
+                  <TextBlock Text="⌄" FontSize="12" Foreground="{DynamicResource MutedFgBrush}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
             </Border>
@@ -138,34 +182,40 @@
             </Grid>
 
             <TextBlock x:Name="StatusTitle" Text="" FontSize="21" FontWeight="SemiBold"
-                       HorizontalAlignment="Center" Foreground="#F4F7FC" Margin="0,-6,0,0" />
+                       HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryFgBrush}" Margin="0,-6,0,0" />
             <TextBlock x:Name="StatusHint" Text="" FontSize="12"
-                       HorizontalAlignment="Center" Foreground="#7688A6" TextAlignment="Center" Margin="0,5,0,0" />
+                       HorizontalAlignment="Center" Foreground="{DynamicResource MutedFgBrush}" TextAlignment="Center" Margin="0,5,0,0" />
 
             <Button x:Name="PasteQuickBtn" Classes="pill" Content="📋 Paste saturn:// link" HorizontalAlignment="Center"
-                    Margin="0,14,0,0" Padding="18,10" Background="#CC17223B" Foreground="#F4F7FC"
+                    Margin="0,14,0,0" Padding="18,10"
                     Click="PasteLink_Click" IsVisible="False" />
           </StackPanel>
 
           <Border x:Name="TelemetryCapsule" Grid.Row="2" Classes="pill" CornerRadius="20" Padding="16,9"
                   HorizontalAlignment="Center" Margin="0,0,0,10" IsVisible="False">
             <StackPanel Orientation="Horizontal" Spacing="14">
-              <TextBlock x:Name="StatDown" Text="↓ 0 B/s" FontSize="11.5" FontWeight="SemiBold" Foreground="#10D99B" />
-              <TextBlock x:Name="StatUp" Text="↑ 0 B/s" FontSize="11.5" FontWeight="SemiBold" Foreground="#38BDF8" />
-              <TextBlock x:Name="StatPing" Text="• —" FontSize="11.5" FontWeight="SemiBold" Foreground="#F4F7FC" />
-              <TextBlock x:Name="StatTime" Text="⏱ 00:00" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" />
+              <TextBlock x:Name="StatDown" Text="↓ 0 B/s" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource StatDownBrush}" />
+              <TextBlock x:Name="StatUp" Text="↑ 0 B/s" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource StatUpBrush}" />
+              <TextBlock x:Name="StatPing" Text="• —" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryFgBrush}" />
+              <TextBlock x:Name="StatTime" Text="⏱ 00:00" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryFgBrush}" />
             </StackPanel>
           </Border>
         </Grid>
 
         <!-- SERVERS -->
         <Grid x:Name="ServersPage" RowDefinitions="Auto,*" IsVisible="False">
-          <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,14">
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,6,0,14">
             <Border Classes="pill" Height="42" CornerRadius="21" Padding="14,0">
               <TextBox x:Name="ServerSearchBox" Background="Transparent" BorderThickness="0"
+                       Foreground="{DynamicResource PrimaryFgBrush}"
+                       CaretBrush="{DynamicResource PrimaryFgBrush}"
                        Watermark="Search servers" VerticalAlignment="Center" TextChanged="ServerSearch_Changed" />
             </Border>
-            <Button Grid.Column="1" Classes="iconCircle" Content="📋" Margin="8,0,0,0"
+            <Button Grid.Column="1" Classes="iconCircle" Content="+" Margin="8,0,0,0"
+                    ToolTip.Tip="New server" Click="AddServerManual_Click" />
+            <Button Grid.Column="2" Classes="iconCircle" Content="⇪" Margin="6,0,0,0"
+                    ToolTip.Tip="Import configuration" Click="ImportServerConfig_Click" />
+            <Button Grid.Column="3" Classes="iconCircle" Content="📋" Margin="6,0,0,0"
                     ToolTip.Tip="Paste saturn:// link" Click="PasteLink_Click" />
           </Grid>
           <ScrollViewer Grid.Row="1">
@@ -175,12 +225,16 @@
 
         <!-- ROUTING -->
         <Grid x:Name="RoutingPage" RowDefinitions="Auto,*" IsVisible="False" Margin="0,6,0,0">
-          <Border Grid.Row="0" Classes="pill" CornerRadius="19" Padding="3" HorizontalAlignment="Left" Margin="0,0,0,12">
-            <StackPanel Orientation="Horizontal" Spacing="2">
-              <Button x:Name="RouteVpnBtn" Classes="modePill active" Content="🌙 All VPN" Click="RouteAllVpn_Click" />
-              <Button x:Name="RouteDirectBtn" Classes="modePill" Content="🌐 Selected" Click="RouteSelected_Click" />
-            </StackPanel>
-          </Border>
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+            <Border Classes="pill" CornerRadius="19" Padding="3" HorizontalAlignment="Left">
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <Button x:Name="RouteVpnBtn" Classes="modePill active" Content="🌙 All VPN" Click="RouteAllVpn_Click" />
+                <Button x:Name="RouteDirectBtn" Classes="modePill" Content="🌐 Selected" Click="RouteSelected_Click" />
+              </StackPanel>
+            </Border>
+            <Button Grid.Column="1" Classes="iconCircle" Width="36" Height="36" Content="+"
+                    ToolTip.Tip="New rule" Click="AddRule_Click" />
+          </Grid>
           <ScrollViewer Grid.Row="1">
             <StackPanel x:Name="RulesListPanel" Spacing="8" />
           </ScrollViewer>
@@ -198,19 +252,19 @@
           <StackPanel Spacing="8" Margin="0,6,0,12">
             <Border Classes="glassRow">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="⏱  Start with Mac" FontSize="13" FontWeight="SemiBold" Foreground="#F4F7FC" VerticalAlignment="Center" />
+                <TextBlock Text="⏱  Start with Mac" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
                 <ToggleSwitch x:Name="StartupToggle" Grid.Column="1" IsCheckedChanged="StartupToggle_Changed" />
               </Grid>
             </Border>
             <Border Classes="glassRow">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="↻  Auto-reconnect" FontSize="13" FontWeight="SemiBold" Foreground="#F4F7FC" VerticalAlignment="Center" />
+                <TextBlock Text="↻  Auto-reconnect" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
                 <ToggleSwitch x:Name="ReconnectToggle" Grid.Column="1" IsCheckedChanged="ReconnectToggle_Changed" />
               </Grid>
             </Border>
             <Border Classes="glassRow">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="🌐  System proxy" FontSize="13" FontWeight="SemiBold" Foreground="#F4F7FC" VerticalAlignment="Center" />
+                <TextBlock Text="🌐  System proxy" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
                 <ToggleSwitch x:Name="SystemProxyToggle" Grid.Column="1" IsCheckedChanged="SystemProxyToggle_Changed" />
               </Grid>
             </Border>
@@ -218,8 +272,8 @@
               <Button Classes="pill" Padding="14,9" Content="↓ Update engine" Click="UpdateEngine_Click" />
               <Button Classes="pill" Padding="14,9" Content="📁 Data folder" Click="OpenDataFolder_Click" />
             </StackPanel>
-            <TextBlock x:Name="EngineInfoText" Text="" FontSize="11" Foreground="#7688A6" Margin="4,6,0,0" />
-            <TextBlock x:Name="VersionText" Text="" FontSize="11" Foreground="#7688A6" HorizontalAlignment="Center" Margin="0,8,0,0" />
+            <TextBlock x:Name="EngineInfoText" Text="" FontSize="11" Foreground="{DynamicResource MutedFgBrush}" Margin="4,6,0,0" />
+            <TextBlock x:Name="VersionText" Text="" FontSize="11" Foreground="{DynamicResource MutedFgBrush}" HorizontalAlignment="Center" Margin="0,8,0,0" />
           </StackPanel>
         </ScrollViewer>
       </Grid>
@@ -227,7 +281,7 @@
       <!-- Floating Bottom Navigation Dock with sliding active pill -->
       <Border x:Name="DockBorder" Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center"
               Width="356" Height="56" CornerRadius="28" Padding="8,6"
-              Background="#B80D1424" BorderThickness="0">
+              Background="{DynamicResource DockBgBrush}" BorderThickness="0">
         <Grid ColumnDefinitions="*,*,*,*,*">
           <Border x:Name="DockActivePill" Grid.Column="0" Width="56" Height="42" CornerRadius="21"
                   HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"

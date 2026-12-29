@@ -13,6 +13,7 @@ using Saturn.Core.State;
 using Saturn.Core.Toml;
 using Saturn.Core.Utils;
 using Saturn.Desktop;
+using Saturn.Mac.App.Dialogs;
 using Saturn.Platform.Mac;
 using Saturn.Presentation.Services;
 using Saturn.Presentation.ViewModels;
@@ -25,6 +26,7 @@ public static class MacAppServices
     public static AppState State { get; private set; } = null!;
     public static ConnectionController Connection { get; private set; } = null!;
     public static MainViewModel Main { get; private set; } = null!;
+    public static bool UndecryptableSecretsDetected { get; private set; }
 
     public static void Initialize()
     {
@@ -33,8 +35,23 @@ public static class MacAppServices
         Paths.EnsureRoot();
         AppLog.Configure(Paths);
 
+        var (profilesBackup, profilesPreExisting) = MacSecretBackup.CapturePreLoadBackup(Paths.ProfilesFile);
+        var (settingsBackup, settingsPreExisting) = MacSecretBackup.CapturePreLoadBackup(Paths.SettingsFile);
+
         var secrets = new MacSecretProtector();
         State = new AppState(Paths, secrets);
+
+        if (secrets.HasUnprotectFailures)
+        {
+            UndecryptableSecretsDetected = true;
+            AppLog.Error("secrets",
+                $"Failed to decrypt {secrets.UndecryptableCount} Keychain-protected secret(s); preserving encrypted records and backup copies.");
+        }
+
+        MacSecretBackup.FinalizePreLoadBackup(
+            profilesBackup, profilesPreExisting, secrets.HasUnprotectFailures, secrets.DecryptedCount);
+        MacSecretBackup.FinalizePreLoadBackup(
+            settingsBackup, settingsPreExisting, secrets.HasUnprotectFailures, secrets.DecryptedCount);
 
         var enginePlatform = new MacEnginePlatform();
         var engineManager = new ProcessEngineManager(Paths, enginePlatform);
@@ -118,7 +135,16 @@ public sealed class MacShellLauncher : IShellLauncher
         OpenTarget(path);
     }
 
-    public void OpenUrl(string url) => OpenTarget(url);
+    public void OpenUrl(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            uri.Scheme is not ("https" or "http" or "saturn"))
+        {
+            AppLog.Warn("ui", "Blocked opening unsupported URL scheme.");
+            return;
+        }
+        OpenTarget(uri.AbsoluteUri);
+    }
 
     private static void OpenTarget(string target)
     {
@@ -209,9 +235,29 @@ public sealed class MacDialogService : IDialogService
         });
     }
 
-    public Profile? EditProfile(Profile? existing, string title) => existing?.Clone();
-    public RoutingRule? EditRule(RoutingRule? existing) => existing?.Clone();
-    public ImportResult? ImportConfig(string initialText = "", bool subscriptionMode = false) => null;
+    public Profile? EditProfile(Profile? existing, string title = "")
+    {
+        if (!Dispatcher.UIThread.CheckAccess()) return null;
+        var owner = MainWindow;
+        if (owner == null) return null;
+        return MacEditorDialogs.ShowProfileDialog(owner, existing, title, new AvaloniaClipboardService());
+    }
+
+    public RoutingRule? EditRule(RoutingRule? existing)
+    {
+        if (!Dispatcher.UIThread.CheckAccess()) return null;
+        var owner = MainWindow;
+        if (owner == null) return null;
+        return MacEditorDialogs.ShowRuleDialog(owner, existing);
+    }
+
+    public ImportResult? ImportConfig(string initialText = "", bool subscriptionMode = false)
+    {
+        if (!Dispatcher.UIThread.CheckAccess()) return null;
+        var owner = MainWindow;
+        if (owner == null) return null;
+        return MacEditorDialogs.ShowImportDialog(owner, initialText, subscriptionMode, new AvaloniaClipboardService());
+    }
 
     public string? OpenFile(string title, IReadOnlyList<FilePickerFilter> filters)
     {
@@ -275,6 +321,11 @@ public sealed class MacDialogService : IDialogService
 
     private static Window BuildDialog(string title, string message, string primaryLabel, string? cancelLabel, bool danger, Action<bool> onResult)
     {
+        var isLight = Application.Current?.ActualThemeVariant == ThemeVariant.Light;
+        var bg = isLight ? "#EEF3FB" : "#141E33";
+        var fgTitle = isLight ? "#0E192D" : "#F4F7FC";
+        var fgMsg = isLight ? "#455875" : "#94A3B8";
+
         var dialog = new Window
         {
             Title = title,
@@ -282,7 +333,7 @@ public sealed class MacDialogService : IDialogService
             SizeToContent = SizeToContent.Height,
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = new SolidColorBrush(Color.Parse("#141E33")),
+            Background = new SolidColorBrush(Color.Parse(bg)),
             Padding = new Thickness(20),
         };
         var buttons = new StackPanel
@@ -314,8 +365,8 @@ public sealed class MacDialogService : IDialogService
             Margin = new Thickness(20),
             Children =
             {
-                new TextBlock { Text = title, FontSize = 15, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.Parse("#F4F7FC")) },
-                new TextBlock { Text = message, FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#94A3B8")) },
+                new TextBlock { Text = title, FontSize = 15, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.Parse(fgTitle)) },
+                new TextBlock { Text = message, FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse(fgMsg)) },
                 buttons,
             },
         };

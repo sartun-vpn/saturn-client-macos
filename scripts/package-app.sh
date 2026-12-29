@@ -14,6 +14,9 @@ cp -f "$ROOT/macos/Info.plist" "$APP/Contents/Info.plist"
 cp -f "$ROOT/macos/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns" 2>/dev/null || true
 cp -f "$ROOT/third_party/saturn/saturn-client" "$APP/Contents/MacOS/engine/saturn-client"
 chmod +x "$APP/Contents/MacOS/engine/saturn-client"
+if [[ -f "$ROOT/third_party/saturn/LICENSE" ]]; then
+  cp -f "$ROOT/third_party/saturn/LICENSE" "$APP/Contents/MacOS/engine/LICENSE"
+fi
 codesign --force --deep --sign - --entitlements "$ROOT/macos/Saturn.entitlements" "$APP"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 echo "Packaged $APP -> $ZIP"

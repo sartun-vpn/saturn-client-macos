@@ -11,6 +11,10 @@ namespace Saturn.Mac.App;
 
 public sealed class App : Application
 {
+    private static readonly TimeSpan ShutdownDisconnectTimeout = TimeSpan.FromSeconds(15);
+    private int _shutdownInProgress;
+    private volatile bool _shutdownReady;
+
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
@@ -24,13 +28,58 @@ public sealed class App : Application
             HookProtocolActivation();
 
             desktop.MainWindow = new MainWindow(MacAppServices.Main);
+            desktop.ShutdownRequested += (_, e) =>
+            {
+                if (_shutdownReady || MacAppServices.Connection == null ||
+                    MacAppServices.Connection.State == ConnectionState.Disconnected)
+                    return;
+
+                e.Cancel = true;
+                if (Interlocked.CompareExchange(ref _shutdownInProgress, 1, 0) != 0) return;
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await MacAppServices.Connection.DisconnectAsync()
+                            .WaitAsync(ShutdownDisconnectTimeout)
+                            .ConfigureAwait(false);
+                    }
+                    catch (Exception ex)
+                    {
+                        AppLog.Warn("app", "Shutdown disconnect warning: " + ex.Message);
+                    }
+                    finally
+                    {
+                        _shutdownReady = true;
+                        Dispatcher.UIThread.Post(() => desktop.Shutdown());
+                    }
+                });
+            };
             desktop.Exit += (_, _) =>
             {
-                try { Task.Run(() => MacAppServices.Connection.DisconnectAsync()).Wait(TimeSpan.FromSeconds(3)); } catch { /* ignore */ }
+                try
+                {
+                    if (MacAppServices.Connection != null &&
+                        MacAppServices.Connection.State != ConnectionState.Disconnected)
+                    {
+                        Task.Run(() => MacAppServices.Connection.DisconnectAsync())
+                            .Wait(ShutdownDisconnectTimeout);
+                    }
+                }
+                catch { /* ignore */ }
                 try { MacAppServices.Main?.Dispose(); } catch { /* ignore */ }
             };
 
-            Dispatcher.UIThread.Post(async () => await HandleStartupArgsAsync(Program.StartupArgs), DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(async () =>
+            {
+                if (MacAppServices.UndecryptableSecretsDetected)
+                {
+                    new MacDialogService().Info("Keychain access issue",
+                        "Some saved secrets could not be decrypted from macOS Keychain. " +
+                        "Backup copies (.undecryptable.bak) were preserved in the Saturn data folder.");
+                }
+                await HandleStartupArgsAsync(Program.StartupArgs);
+            }, DispatcherPriority.Background);
         }
         base.OnFrameworkInitializationCompleted();
     }

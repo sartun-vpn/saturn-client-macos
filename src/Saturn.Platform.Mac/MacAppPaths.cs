@@ -10,10 +10,12 @@ public static class MacAppPaths
     public static AppPaths CreateDefault(string? bundledEngineDirectory = null)
     {
         var overrideRoot = Environment.GetEnvironmentVariable("SATURN_HOME");
+        var userHome = MacUserContext.ResolveUserHome(MacUserContext.IsElevated)
+                       ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var root = !string.IsNullOrWhiteSpace(overrideRoot)
             ? overrideRoot
             : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                userHome,
                 "Library",
                 "Application Support",
                 DefaultFolderName);

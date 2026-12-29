@@ -6,6 +6,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Saturn.Mac.Tests" />
+    <InternalsVisibleTo Include="SaturnMac" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\shared\src\Saturn.Core\Saturn.Core.csproj" />
     <ProjectReference Include="..\..\shared\src\Saturn.Engine\Saturn.Engine.csproj" />
     <ProjectReference Include="..\..\shared\src\Saturn.Routing\Saturn.Routing.csproj" />

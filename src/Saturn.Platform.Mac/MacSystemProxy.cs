@@ -7,20 +7,26 @@ namespace Saturn.Platform.Mac;
 public interface IMacCommandExecutor
 {
     (int ExitCode, string StdOut) Run(string fileName, IReadOnlyList<string> args);
+    (int ExitCode, string StdOut) Run(string fileName, IReadOnlyList<string> args, int timeoutMs) => Run(fileName, args);
+    (int ExitCode, string StdOut) RunWithInput(string fileName, IReadOnlyList<string> args, string stdin, int timeoutMs = MacCommandRunner.DefaultTimeoutMs) =>
+        MacCommandRunner.RunWithInput(fileName, args, stdin, timeoutMs);
 }
 
 internal static class MacCommandRunner
 {
-    public static (int ExitCode, string StdOut) Run(string fileName, IReadOnlyList<string> args) =>
-        RunCore(fileName, args, stdin: null);
+    public const int DefaultTimeoutMs = 5000;
 
-    public static (int ExitCode, string StdOut) RunWithInput(string fileName, IReadOnlyList<string> args, string stdin) =>
-        RunCore(fileName, args, stdin);
+    public static (int ExitCode, string StdOut) Run(string fileName, IReadOnlyList<string> args, int timeoutMs = DefaultTimeoutMs) =>
+        RunCore(fileName, args, stdin: null, timeoutMs);
 
-    private static (int ExitCode, string StdOut) RunCore(string fileName, IReadOnlyList<string> args, string? stdin)
+    public static (int ExitCode, string StdOut) RunWithInput(string fileName, IReadOnlyList<string> args, string stdin, int timeoutMs = DefaultTimeoutMs) =>
+        RunCore(fileName, args, stdin, timeoutMs);
+
+    private static (int ExitCode, string StdOut) RunCore(string fileName, IReadOnlyList<string> args, string? stdin, int timeoutMs)
     {
         try
         {
+            var effectiveTimeoutMs = timeoutMs <= 0 ? DefaultTimeoutMs : timeoutMs;
             var psi = new System.Diagnostics.ProcessStartInfo(fileName)
             {
                 RedirectStandardOutput = true,
@@ -43,7 +49,7 @@ internal static class MacCommandRunner
                 proc.StandardInput.Close();
             }
 
-            if (!proc.WaitForExit(5000))
+            if (!proc.WaitForExit(effectiveTimeoutMs))
             {
                 try { proc.Kill(entireProcessTree: true); } catch { /* ignore */ }
                 return (-1, "");
@@ -64,6 +70,12 @@ internal sealed class DefaultMacCommandExecutor : IMacCommandExecutor
 {
     public (int ExitCode, string StdOut) Run(string fileName, IReadOnlyList<string> args) =>
         MacCommandRunner.Run(fileName, args);
+
+    public (int ExitCode, string StdOut) Run(string fileName, IReadOnlyList<string> args, int timeoutMs) =>
+        MacCommandRunner.Run(fileName, args, timeoutMs);
+
+    public (int ExitCode, string StdOut) RunWithInput(string fileName, IReadOnlyList<string> args, string stdin, int timeoutMs = MacCommandRunner.DefaultTimeoutMs) =>
+        MacCommandRunner.RunWithInput(fileName, args, stdin, timeoutMs);
 }
 
 public sealed record MacProxyServiceState(string Service, bool WebEnabled, string WebHost, int WebPort,
