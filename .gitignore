@@ -18,4 +18,5 @@ DerivedData/
 Saturn.app/
 *.dmg
 *.zip
-third_party/saturn/
+third_party/saturn/*
+!third_party/saturn/LICENSE

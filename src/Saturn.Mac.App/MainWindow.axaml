@@ -14,6 +14,7 @@
           <SolidColorBrush x:Key="WindowBgBrush" Color="#080C15" />
           <SolidColorBrush x:Key="PillBgBrush" Color="#AD131D31" />
           <SolidColorBrush x:Key="CardBgBrush" Color="#AD131D31" />
+          <SolidColorBrush x:Key="BannerBgBrush" Color="#EB141E33" />
           <SolidColorBrush x:Key="IconCircleBgBrush" Color="#99141E33" />
           <SolidColorBrush x:Key="DockBgBrush" Color="#B80D1424" />
           <SolidColorBrush x:Key="PrimaryFgBrush" Color="#F4F7FC" />
@@ -24,11 +25,15 @@
           <SolidColorBrush x:Key="StatDownBrush" Color="#10D99B" />
           <SolidColorBrush x:Key="StatUpBrush" Color="#38BDF8" />
           <SolidColorBrush x:Key="ActionPillBgBrush" Color="#CC17223B" />
+          <SolidColorBrush x:Key="SuccessBrush" Color="#10D99B" />
+          <SolidColorBrush x:Key="WarningBrush" Color="#FBBF24" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#FB7185" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="WindowBgBrush" Color="#EEF3FB" />
           <SolidColorBrush x:Key="PillBgBrush" Color="#E8FFFFFF" />
           <SolidColorBrush x:Key="CardBgBrush" Color="#E8FFFFFF" />
+          <SolidColorBrush x:Key="BannerBgBrush" Color="#F5FFFFFF" />
           <SolidColorBrush x:Key="IconCircleBgBrush" Color="#E8FFFFFF" />
           <SolidColorBrush x:Key="DockBgBrush" Color="#E6FFFFFF" />
           <SolidColorBrush x:Key="PrimaryFgBrush" Color="#0E192D" />
@@ -39,6 +44,9 @@
           <SolidColorBrush x:Key="StatDownBrush" Color="#059669" />
           <SolidColorBrush x:Key="StatUpBrush" Color="#0284C7" />
           <SolidColorBrush x:Key="ActionPillBgBrush" Color="#E8FFFFFF" />
+          <SolidColorBrush x:Key="SuccessBrush" Color="#10D99B" />
+          <SolidColorBrush x:Key="WarningBrush" Color="#FBBF24" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#FB7185" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>
@@ -136,7 +144,8 @@
                      Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
         </StackPanel>
         <Button x:Name="ThemeBtn" Grid.Column="1" Classes="iconCircle" Width="36" Height="36"
-                Content="☀" ToolTip.Tip="Theme" Click="ThemeBtn_Click" />
+                Content="☀" ToolTip.Tip="Theme" AutomationProperties.Name="Toggle theme"
+                Click="ThemeBtn_Click" />
       </Grid>
 
       <!-- Main Vertical Content -->
@@ -146,7 +155,8 @@
         <Grid x:Name="HomePage" RowDefinitions="Auto,*,Auto" IsVisible="True">
           <StackPanel x:Name="TopCapsule" Spacing="10" HorizontalAlignment="Center" Margin="0,12,0,0">
             <Border Classes="pill" CornerRadius="22" Padding="6,5,14,5" HorizontalAlignment="Center">
-              <Button Background="Transparent" Padding="0" Click="NavServers_Click">
+              <Button x:Name="HeroServerBtn" Background="Transparent" Padding="0"
+                      AutomationProperties.Name="Select server" Click="NavServers_Click">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <Border Width="30" Height="30" CornerRadius="15">
                     <Border.Background>
@@ -186,7 +196,7 @@
             <TextBlock x:Name="StatusHint" Text="" FontSize="12"
                        HorizontalAlignment="Center" Foreground="{DynamicResource MutedFgBrush}" TextAlignment="Center" Margin="0,5,0,0" />
 
-            <Button x:Name="PasteQuickBtn" Classes="pill" Content="📋 Paste saturn:// link" HorizontalAlignment="Center"
+            <Button x:Name="PasteQuickBtn" Classes="pill" HorizontalAlignment="Center"
                     Margin="0,14,0,0" Padding="18,10"
                     Click="PasteLink_Click" IsVisible="False" />
           </StackPanel>
@@ -209,14 +219,15 @@
               <TextBox x:Name="ServerSearchBox" Background="Transparent" BorderThickness="0"
                        Foreground="{DynamicResource PrimaryFgBrush}"
                        CaretBrush="{DynamicResource PrimaryFgBrush}"
-                       Watermark="Search servers" VerticalAlignment="Center" TextChanged="ServerSearch_Changed" />
+                       Watermark="Search servers" AutomationProperties.Name="Search servers"
+                       VerticalAlignment="Center" TextChanged="ServerSearch_Changed" />
             </Border>
-            <Button Grid.Column="1" Classes="iconCircle" Content="+" Margin="8,0,0,0"
-                    ToolTip.Tip="New server" Click="AddServerManual_Click" />
-            <Button Grid.Column="2" Classes="iconCircle" Content="⇪" Margin="6,0,0,0"
-                    ToolTip.Tip="Import configuration" Click="ImportServerConfig_Click" />
-            <Button Grid.Column="3" Classes="iconCircle" Content="📋" Margin="6,0,0,0"
-                    ToolTip.Tip="Paste saturn:// link" Click="PasteLink_Click" />
+            <Button x:Name="AddServerManualBtn" Grid.Column="1" Classes="iconCircle" Content="+" Margin="8,0,0,0"
+                    ToolTip.Tip="New server" AutomationProperties.Name="New server" Click="AddServerManual_Click" />
+            <Button x:Name="ImportServerConfigBtn" Grid.Column="2" Classes="iconCircle" Content="⇪" Margin="6,0,0,0"
+                    ToolTip.Tip="Import configuration" AutomationProperties.Name="Import configuration" Click="ImportServerConfig_Click" />
+            <Button x:Name="PasteLinkBtn" Grid.Column="3" Classes="iconCircle" Content="📋" Margin="6,0,0,0"
+                    Click="PasteLink_Click" />
           </Grid>
           <ScrollViewer Grid.Row="1">
             <StackPanel x:Name="ServersListPanel" Spacing="8" />
@@ -228,12 +239,14 @@
           <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
             <Border Classes="pill" CornerRadius="19" Padding="3" HorizontalAlignment="Left">
               <StackPanel Orientation="Horizontal" Spacing="2">
-                <Button x:Name="RouteVpnBtn" Classes="modePill active" Content="🌙 All VPN" Click="RouteAllVpn_Click" />
-                <Button x:Name="RouteDirectBtn" Classes="modePill" Content="🌐 Selected" Click="RouteSelected_Click" />
+                <Button x:Name="RouteVpnBtn" Classes="modePill active" Content="🌙 All VPN"
+                        AutomationProperties.Name="All VPN traffic" Click="RouteAllVpn_Click" />
+                <Button x:Name="RouteDirectBtn" Classes="modePill" Content="🌐 Selected"
+                        AutomationProperties.Name="Selected routes only" Click="RouteSelected_Click" />
               </StackPanel>
             </Border>
-            <Button Grid.Column="1" Classes="iconCircle" Width="36" Height="36" Content="+"
-                    ToolTip.Tip="New rule" Click="AddRule_Click" />
+            <Button x:Name="AddRuleBtn" Grid.Column="1" Classes="iconCircle" Width="36" Height="36" Content="+"
+                    ToolTip.Tip="New rule" AutomationProperties.Name="New rule" Click="AddRule_Click" />
           </Grid>
           <ScrollViewer Grid.Row="1">
             <StackPanel x:Name="RulesListPanel" Spacing="8" />
@@ -241,41 +254,165 @@
         </Grid>
 
         <!-- LOGS -->
-        <Border x:Name="LogsPage" IsVisible="False" Classes="glassRow" CornerRadius="18" Padding="12" Margin="0,6,0,0">
-          <ScrollViewer>
-            <StackPanel x:Name="LogsListPanel" Spacing="4" />
-          </ScrollViewer>
-        </Border>
+        <Grid x:Name="LogsPage" RowDefinitions="Auto,Auto,*" IsVisible="False" Margin="0,6,0,0">
+          <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,0,0,8">
+            <ComboBox x:Name="LogsLevelCombo" Width="126" SelectedIndex="0"
+                      AutomationProperties.Name="Log level filter"
+                      SelectionChanged="LogsLevel_Changed">
+              <ComboBoxItem Content="All levels" />
+              <ComboBoxItem Content="Debug+" />
+              <ComboBoxItem Content="Info+" />
+              <ComboBoxItem Content="Warn+" />
+              <ComboBoxItem Content="Errors" />
+            </ComboBox>
+            <TextBlock x:Name="LogsCountText" Grid.Column="1" Text="0 entries" FontSize="11"
+                       Foreground="{DynamicResource MutedFgBrush}" VerticalAlignment="Center"
+                       HorizontalAlignment="Right" Margin="0,0,8,0" />
+            <Button x:Name="CopyLogsBtn" Grid.Column="2" Classes="iconCircle" Width="36" Height="36"
+                    Content="⧉" ToolTip.Tip="Copy visible logs" AutomationProperties.Name="Copy logs"
+                    Click="CopyLogs_Click" />
+            <Button x:Name="ClearLogsBtn" Grid.Column="3" Classes="iconCircle" Width="36" Height="36"
+                    Margin="6,0,0,0" Content="✕" Foreground="{DynamicResource DangerBrush}"
+                    ToolTip.Tip="Clear logs" AutomationProperties.Name="Clear logs"
+                    Click="ClearLogs_Click" />
+          </Grid>
+          <Border Grid.Row="1" Classes="pill" Height="38" CornerRadius="19" Padding="13,0" Margin="0,0,0,10">
+            <TextBox x:Name="LogsSearchBox" Background="Transparent" BorderThickness="0"
+                     Foreground="{DynamicResource PrimaryFgBrush}"
+                     CaretBrush="{DynamicResource PrimaryFgBrush}"
+                     Watermark="Search logs" AutomationProperties.Name="Search logs"
+                     VerticalAlignment="Center" TextChanged="LogsSearch_Changed" />
+          </Border>
+          <Border Grid.Row="2" Classes="glassRow" CornerRadius="18" Padding="12">
+            <ScrollViewer>
+              <StackPanel x:Name="LogsListPanel" Spacing="4" />
+            </ScrollViewer>
+          </Border>
+        </Grid>
 
         <!-- SETTINGS -->
         <ScrollViewer x:Name="SettingsPage" IsVisible="False">
           <StackPanel Spacing="8" Margin="0,6,0,12">
             <Border Classes="glassRow">
               <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="🎨  Theme" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
+                <ComboBox x:Name="ThemeCombo" Grid.Column="1" MinWidth="136"
+                          AutomationProperties.Name="Theme" SelectionChanged="ThemeCombo_Changed">
+                  <ComboBoxItem Content="Dark" />
+                  <ComboBoxItem Content="Light" />
+                  <ComboBoxItem Content="System" />
+                </ComboBox>
+              </Grid>
+            </Border>
+            <Border Classes="glassRow">
+              <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Text="⏱  Start with Mac" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
-                <ToggleSwitch x:Name="StartupToggle" Grid.Column="1" IsCheckedChanged="StartupToggle_Changed" />
+                <ToggleSwitch x:Name="StartupToggle" Grid.Column="1"
+                              AutomationProperties.Name="Start with Mac" IsCheckedChanged="StartupToggle_Changed" />
               </Grid>
             </Border>
             <Border Classes="glassRow">
               <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Text="↻  Auto-reconnect" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
-                <ToggleSwitch x:Name="ReconnectToggle" Grid.Column="1" IsCheckedChanged="ReconnectToggle_Changed" />
+                <ToggleSwitch x:Name="ReconnectToggle" Grid.Column="1"
+                              AutomationProperties.Name="Auto-reconnect" IsCheckedChanged="ReconnectToggle_Changed" />
               </Grid>
             </Border>
             <Border Classes="glassRow">
               <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Text="🌐  System proxy" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
-                <ToggleSwitch x:Name="SystemProxyToggle" Grid.Column="1" IsCheckedChanged="SystemProxyToggle_Changed" />
+                <ToggleSwitch x:Name="SystemProxyToggle" Grid.Column="1"
+                              AutomationProperties.Name="System proxy" IsCheckedChanged="SystemProxyToggle_Changed" />
               </Grid>
             </Border>
-            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
-              <Button Classes="pill" Padding="14,9" Content="↓ Update engine" Click="UpdateEngine_Click" />
-              <Button Classes="pill" Padding="14,9" Content="📁 Data folder" Click="OpenDataFolder_Click" />
-            </StackPanel>
-            <TextBlock x:Name="EngineInfoText" Text="" FontSize="11" Foreground="{DynamicResource MutedFgBrush}" Margin="4,6,0,0" />
-            <TextBlock x:Name="VersionText" Text="" FontSize="11" Foreground="{DynamicResource MutedFgBrush}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+            <Border Classes="glassRow">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="🛡  Kill switch" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
+                <ToggleSwitch x:Name="KillSwitchToggle" Grid.Column="1"
+                              AutomationProperties.Name="Kill switch" IsCheckedChanged="KillSwitchToggle_Changed" />
+              </Grid>
+            </Border>
+            <Border Classes="glassRow">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="👻  Stealth mode (H3/H2 decoy)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
+                <ToggleSwitch x:Name="StealthToggle" Grid.Column="1"
+                              AutomationProperties.Name="Stealth mode" IsCheckedChanged="StealthToggle_Changed" />
+              </Grid>
+            </Border>
+            <Border Classes="glassRow">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="⇄  Default transport" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
+                <ComboBox x:Name="DefaultTransportCombo" Grid.Column="1" MinWidth="136"
+                          AutomationProperties.Name="Default transport" SelectionChanged="DefaultTransport_Changed" />
+              </Grid>
+            </Border>
+            <Border Classes="glassRow">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="⟳  Auto-refresh subscriptions" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
+                <ToggleSwitch x:Name="AutoRefreshSubsToggle" Grid.Column="1"
+                              AutomationProperties.Name="Auto-refresh subscriptions" IsCheckedChanged="AutoRefreshSubsToggle_Changed" />
+              </Grid>
+            </Border>
+            <Border Classes="glassRow">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="🔌  Proxy port" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
+                <TextBox x:Name="ProxyPortBox" Grid.Column="1" Width="92" HorizontalContentAlignment="Center"
+                         AutomationProperties.Name="Proxy port" LostFocus="ProxyPortBox_LostFocus" />
+              </Grid>
+            </Border>
+            <Border Classes="glassRow">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="⚙  Engine port" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryFgBrush}" VerticalAlignment="Center" />
+                <TextBox x:Name="EnginePortBox" Grid.Column="1" Width="92" HorizontalContentAlignment="Center"
+                         AutomationProperties.Name="Engine port" LostFocus="EnginePortBox_LostFocus" />
+              </Grid>
+            </Border>
+
+            <WrapPanel Margin="0,6,0,0">
+              <Button x:Name="RefreshSubsBtn" Classes="pill" Padding="13,9" Margin="0,0,8,8"
+                      Content="↻ Refresh subscriptions" AutomationProperties.Name="Refresh subscriptions"
+                      Click="RefreshSubs_Click" />
+              <Button x:Name="OpenDataFolderBtn" Classes="pill" Padding="13,9" Margin="0,0,8,8"
+                      Content="📁 Data folder" AutomationProperties.Name="Open data folder"
+                      Click="OpenDataFolder_Click" />
+              <Button x:Name="OpenConfigFolderBtn" Classes="pill" Padding="13,9" Margin="0,0,8,8"
+                      Content="🗂 Runtime folder" AutomationProperties.Name="Open runtime folder"
+                      Click="OpenConfigFolder_Click" />
+              <Button x:Name="OpenLogsFolderBtn" Classes="pill" Padding="13,9" Margin="0,0,8,8"
+                      Content="≡ Logs folder" AutomationProperties.Name="Open logs folder"
+                      Click="OpenLogsFolder_Click" />
+              <Button x:Name="CheckEngineBtn" Classes="pill" Padding="13,9" Margin="0,0,8,8"
+                      Content="✓ Check engine" AutomationProperties.Name="Check engine"
+                      Click="CheckEngine_Click" />
+              <Button x:Name="LocateEngineBtn" Classes="pill" Padding="13,9" Margin="0,0,8,8"
+                      Content="📂 Locate engine" AutomationProperties.Name="Locate engine"
+                      Click="LocateEngine_Click" />
+              <Button x:Name="UpdateEngineBtn" Classes="pill" Padding="13,9" Margin="0,0,8,8"
+                      Content="↓ Update engine" AutomationProperties.Name="Update engine"
+                      Click="UpdateEngine_Click" />
+              <Button x:Name="ResetSettingsBtn" Classes="pill" Padding="13,9" Margin="0,0,0,8"
+                      Content="↺ Reset settings" Foreground="{DynamicResource DangerBrush}"
+                      AutomationProperties.Name="Reset settings"
+                      Click="ResetSettings_Click" />
+            </WrapPanel>
+
+            <TextBlock x:Name="EngineInfoText" Text="" FontSize="11" Foreground="{DynamicResource MutedFgBrush}" Margin="4,2,0,0" />
+            <TextBlock x:Name="DownloadStatusText" Text="" FontSize="11" Foreground="{DynamicResource SecondaryFgBrush}" Margin="4,0,0,0" IsVisible="False" />
+            <TextBlock x:Name="VersionText" Text="" FontSize="11" Foreground="{DynamicResource MutedFgBrush}" HorizontalAlignment="Center" Margin="0,6,0,0" />
           </StackPanel>
         </ScrollViewer>
+
+        <!-- Non-blocking invite/import status banner -->
+        <Border x:Name="StatusBanner" ZIndex="10"
+                VerticalAlignment="Top" HorizontalAlignment="Center" MaxWidth="380"
+                Margin="12,4,12,0" Padding="14,9" CornerRadius="14"
+                Background="{DynamicResource BannerBgBrush}" BorderThickness="1.2"
+                BorderBrush="{DynamicResource SuccessBrush}"
+                IsVisible="False" IsHitTestVisible="False">
+          <TextBlock x:Name="StatusBannerText" FontSize="12.5" FontWeight="SemiBold"
+                     Foreground="{DynamicResource PrimaryFgBrush}" TextAlignment="Center"
+                     TextWrapping="Wrap" />
+        </Border>
       </Grid>
 
       <!-- Floating Bottom Navigation Dock with sliding active pill -->

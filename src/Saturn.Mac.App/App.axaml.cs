@@ -151,38 +151,54 @@ public sealed class App : Application
         }
     }
 
+    private static MainWindow? ActiveMainWindow =>
+        (Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow as MainWindow;
+
     internal static async Task HandleDeepLinkAsync(string text)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
         try
         {
             var result = await MacAppServices.Connection.Invites.HandleAsync(text.Trim());
-            MacAppServices.Main.Servers.Reload();
-            MacAppServices.Main.Dashboard.NotifyProfileChanged();
-            if (result.ProfileSaved) MacAppServices.Main.Navigate("dashboard");
-            if (!result.ProfileSaved)
+            if (result.ProfileSaved && result.Import?.Mode is { } mode)
             {
-                new MacDialogService().Info("Import error", Humanize.FriendlyError(result.Error ?? result.Message));
+                MacAppServices.State.Settings.Mode = mode;
+                MacAppServices.State.SaveSettings();
             }
-            else if (result.Revoked)
+            await Dispatcher.UIThread.InvokeAsync(() =>
             {
-                new MacDialogService().Info("Subscription revoked",
-                    "The profile was kept, but the invite link was revoked or is invalid.\n\n" + (result.Error ?? ""));
-            }
-            else if (result.Error != null)
-            {
-                new MacDialogService().Info("Subscription failed to load",
-                    "The profile was saved. Refresh the subscription later.\n\n" + result.Error);
-            }
-            else if (!string.IsNullOrWhiteSpace(result.Warning))
-            {
+                MacAppServices.Main.Servers.Reload();
+                MacAppServices.Main.Dashboard.NotifyProfileChanged();
+                if (result.ProfileSaved) MacAppServices.Main.Navigate("dashboard");
+                if (ActiveMainWindow is { } window)
+                {
+                    window.ShowInviteStatus(result);
+                }
+                else if (!result.ProfileSaved)
+                {
+                    new MacDialogService().Info("Import error", Humanize.FriendlyError(result.Error ?? result.Message));
+                }
+                else if (result.Revoked)
+                {
+                    new MacDialogService().Info("Subscription revoked",
+                        "The profile was kept, but the invite link was revoked or is invalid.\n\n" + (result.Error ?? ""));
+                }
+                else if (result.Error != null)
+                {
+                    new MacDialogService().Info("Subscription failed to load",
+                        "The profile was saved. Refresh the subscription later.\n\n" + result.Error);
+                }
+            });
+            if (!string.IsNullOrWhiteSpace(result.Warning))
                 AppLog.Warn("deeplink", result.Warning);
-            }
         }
         catch (Exception ex)
         {
             AppLog.Warn("deeplink", "Import failed: " + ex.Message);
-            new MacDialogService().Info("Import error", Humanize.FriendlyError(ex.Message));
+            if (ActiveMainWindow is { } window)
+                window.ShowStatus("Import failed: " + Humanize.FriendlyError(ex.Message), error: true);
+            else
+                new MacDialogService().Info("Import error", Humanize.FriendlyError(ex.Message));
         }
     }
 

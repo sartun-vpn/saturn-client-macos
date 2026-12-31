@@ -23,7 +23,7 @@
 
 # Saturn for macOS
 
-A modern, minimal open-source VPN client for macOS (Apple Silicon & Intel), client version **2.0.1**, built with **Avalonia 11** and **.NET 10** around the shared portable [saturn-client-shared](https://github.com/saturn-vpn/saturn-client-shared) layer (`shared/` submodule) and the upstream [Saturn Client](https://github.com/saturn-vpn/saturn) engine **v1.0.1** (Apache-2.0).
+A modern, minimal open-source VPN client for macOS (Apple Silicon & Intel), client version **2.0.1**, built with **Avalonia 11** and **.NET 10** around the shared portable [saturn-client-shared](https://github.com/saturn-vpn/saturn-client-shared) layer (`shared/` submodule) and the upstream [Saturn Client](https://github.com/saturn-vpn/saturn) engine **v1.0.1** (MIT).
 
 ## What's included
 
@@ -80,4 +80,4 @@ Full documentation is available at [https://saturn-vpn.github.io/clients/macos](
 
 ## Attribution & License
 
-Application code is licensed under the **MIT License** ([LICENSE](LICENSE)). The bundled **Saturn Client** engine (v1.0.1, Saturn VPN Contributors / Saturn) is licensed under **Apache-2.0**.
+Application code is licensed under the **MIT License** ([LICENSE](LICENSE)). The bundled **Saturn Client** engine (v1.0.1, Saturn Contributors) is licensed under **MIT**; see [third_party/saturn/LICENSE](third_party/saturn/LICENSE).
